@@ -1,0 +1,6 @@
+{
+  "name": "Jurnal Kelas SMAN 14 Tidore",
+  "description": "Aplikasi Jurnal Kelas, Absensi Cerdas Berbasis Agama, Impor Massal CSV/Excel, dan Cetak Laporan PDF Resmi ber-kop SMA NEGERI 14 KOTA TIDORE KEPULAUAN.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

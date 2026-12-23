@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Official Indonesian School Letterhead & Print Stylesheet (A4 / F4 Portrait & Landscape) */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 12mm 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 10.5pt;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-root {
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .print-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .print-avoid-break {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  table.print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.2pt;
+  }
+
+  table.print-table thead {
+    display: table-header-group;
+  }
+
+  table.print-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  table.print-table th,
+  table.print-table td {
+    border: 1px solid #1e293b;
+    padding: 4px 6px;
+    vertical-align: top;
+  }
+
+  table.print-table th {
+    background-color: #f1f5f9 !important;
+    font-weight: 700;
+    color: #000000 !important;
+  }
+
+  .kop-double-line {
+    border-top: 3px solid #000000 !important;
+    border-bottom: 1px solid #000000 !important;
+    height: 5px;
+    margin-top: 8px;
+    margin-bottom: 14px;
+  }
+}
+
+.kop-double-line {
+  border-top: 3px solid #0f172a;
+  border-bottom: 1px solid #0f172a;
+  height: 5px;
+  margin-top: 8px;
+  margin-bottom: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
