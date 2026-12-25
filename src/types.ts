@@ -226,5 +226,5 @@ export const DEFAULT_SCHOOL_SETTINGS: SchoolSettings = {
 };
 
 export const DEFAULT_SCHOOL_EMBLEM = '/assets/aistudio/LOGO_SEKOLAH.jpg_5077bc59.jpeg';
-export const DEFAULT_PROVINCE_LOGO = '/assets/aistudio/IMG-20261029-WA0002_2__77e90cb2.jpg';
+export const DEFAULT_PROVINCE_LOGO = '/assets/aistudio/logo_provinsi_malut_transparent.png';
 export const DEFAULT_CAMPUS_HERO = '/src/assets/images/school_campus_hero_1798067936213.jpg';
