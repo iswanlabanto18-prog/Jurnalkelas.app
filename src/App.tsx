@@ -169,8 +169,27 @@ function AppShell() {
   useEffect(() => {
     if (authReady && firebaseUser && profile) {
       void loadAllData();
+    } else if (authReady && !firebaseUser) {
+      setAcademicYears([]);
+      setClasses([]);
+      setSubjects([]);
+      setTeachers([]);
+      setStudents([]);
+      setSchedules([]);
+      setJournals([]);
+      setAttendanceRecords([]);
+      setUsers([]);
+      setAuditLogs([]);
+      setJournalModal(null);
+      setPrintSingleJournal(null);
+      setActiveTab('dashboard');
     }
   }, [authReady, firebaseUser, profile, loadAllData]);
+
+  const handleLogout = async () => {
+    setSidebarOpen(false);
+    await logout();
+  };
 
   useEffect(() => {
     const isTeacher = effectiveRole === 'guru' || effectiveRole === 'wali_kelas';
@@ -305,6 +324,16 @@ function AppShell() {
               </button>
             );
           })}
+          <div className="pt-1 mt-1 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-medium text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <LogOut className="w-4 h-4 shrink-0" />
+              <span>Keluar (Logout)</span>
+            </button>
+          </div>
         </nav>
 
         <div className="p-4 border-t border-slate-200 space-y-3">
@@ -329,20 +358,14 @@ function AppShell() {
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div className="pt-2 border-t border-slate-100">
             <div className="min-w-0">
               <p className="text-xs font-semibold text-slate-900 truncate">{profile.displayName}</p>
-              <p className="text-[11px] text-slate-500 truncate">{ROLE_LABELS[effectiveRole]}</p>
+              <p className="text-[11px] text-slate-500 truncate">
+                {ROLE_LABELS[effectiveRole]}
+                {firebaseUser.email ? ` · ${firebaseUser.email}` : ''}
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => void logout()}
-              title="Keluar"
-              aria-label="Keluar dari akun"
-              className="p-2 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-700 cursor-pointer shrink-0"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
           </div>
         </div>
       </aside>
@@ -381,8 +404,12 @@ function AppShell() {
                 type="button"
                 onClick={() => {
                   if (classes.length === 0 || subjects.length === 0) {
-                    setActiveTab('master');
-                    notify('info', 'Tambahkan atau impor Kelas & Mata Pelajaran terlebih dahulu.');
+                    if (isSchoolWideRole) {
+                      setActiveTab('master');
+                      notify('info', 'Tambahkan atau impor Kelas & Mata Pelajaran terlebih dahulu.');
+                    } else {
+                      notify('info', 'Data Kelas atau Mata Pelajaran belum disiapkan oleh Admin.');
+                    }
                     return;
                   }
                   setJournalModal({ mode: 'create', journal: null });

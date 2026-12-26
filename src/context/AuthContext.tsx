@@ -149,7 +149,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Gagal masuk dengan Google.';
-      if (!msg.includes('popup-closed-by-user')) {
+      if (msg.includes('popup-closed-by-user') || msg.includes('cancelled-popup-request')) {
+        return;
+      }
+      if (msg.includes('popup-blocked')) {
+        setAuthError('Jendela login Google diblokir oleh browser. Izinkan pop-up untuk situs ini lalu coba lagi.');
+      } else if (msg.includes('unauthorized-domain')) {
+        setAuthError('Domain situs ini belum terdaftar di Firebase Authentication → Authorized domains.');
+      } else {
         setAuthError(msg);
       }
     } finally {
@@ -158,8 +165,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    await signOut(auth);
     setPreviewRole(null);
+    setAuthError(null);
+    try {
+      await signOut(auth);
+    } finally {
+      setFirebaseUser(null);
+      setProfile(null);
+    }
   };
 
   const refreshProfile = async () => {
