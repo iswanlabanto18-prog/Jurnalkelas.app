@@ -148,14 +148,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
+      const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code || '') : '';
       const msg = err instanceof Error ? err.message : 'Gagal masuk dengan Google.';
-      if (msg.includes('popup-closed-by-user') || msg.includes('cancelled-popup-request')) {
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request' ||
+        msg.includes('popup-closed-by-user') ||
+        msg.includes('cancelled-popup-request')
+      ) {
         return;
       }
-      if (msg.includes('popup-blocked')) {
+      if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
         setAuthError('Jendela login Google diblokir oleh browser. Izinkan pop-up untuk situs ini lalu coba lagi.');
-      } else if (msg.includes('unauthorized-domain')) {
+      } else if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
         setAuthError('Domain situs ini belum terdaftar di Firebase Authentication → Authorized domains.');
+      } else if (
+        code === 'auth/internal-error' ||
+        msg.includes('DB_TIMEOUT') ||
+        msg.includes('auth/internal-error')
+      ) {
+        setAuthError(
+          'Layanan autentikasi Google/Firebase sedang mengalami batas waktu sementara (DB_TIMEOUT). Ini gangguan sesaat di sisi server—tunggu 5–10 detik lalu klik "Masuk dengan Akun Google" kembali. Jika berulang, muat ulang halaman.'
+        );
+      } else if (code === 'auth/network-request-failed' || msg.includes('network-request-failed')) {
+        setAuthError('Koneksi jaringan ke server login Google terputus. Periksa koneksi internet Anda lalu coba kembali.');
       } else {
         setAuthError(msg);
       }

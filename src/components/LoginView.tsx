@@ -168,7 +168,7 @@ export function LoginView() {
                 <p className="font-medium text-slate-800">Privasi &amp; Hak Akses Terpisah</p>
                 <p className="mt-1">
                   Setiap guru hanya dapat melihat dan mengelola jurnal pribadinya. Anda dapat
-                  keluar kapan saja melalui tombol <strong>Keluar</strong> di header atau sidebar.
+                  keluar kapan saja melalui menu <strong>Keluar (Logout)</strong> di sidebar.
                 </p>
               </div>
             </div>
