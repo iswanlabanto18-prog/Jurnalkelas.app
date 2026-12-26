@@ -460,8 +460,8 @@ service cloud.firestore {
     }
 
     match /journals/{journalId} {
-      allow get: if isValidId(journalId) && isSchoolStaff();
-      allow list: if isSchoolStaff();
+      allow get: if isValidId(journalId) && (isHeadmasterOrAdmin() || (isSchoolStaff() && existing().authorUid == request.auth.uid));
+      allow list: if isHeadmasterOrAdmin() || (isSchoolStaff() && resource.data.authorUid == request.auth.uid);
       allow create: if isValidId(journalId) && isTeacherOrAdmin() && isValidJournal(incoming()) &&
         incoming().authorUid == request.auth.uid &&
         incoming().createdAt == request.time &&
@@ -488,8 +488,8 @@ service cloud.firestore {
     }
 
     match /attendance_records/{recordId} {
-      allow get: if isValidId(recordId) && isSchoolStaff();
-      allow list: if isSchoolStaff();
+      allow get: if isValidId(recordId) && (isHeadmasterOrAdmin() || (isSchoolStaff() && existing().authorUid == request.auth.uid));
+      allow list: if isHeadmasterOrAdmin() || (isSchoolStaff() && resource.data.authorUid == request.auth.uid);
       allow create: if isValidId(recordId) && isTeacherOrAdmin() && isValidAttendanceRecord(incoming()) &&
         incoming().authorUid == request.auth.uid &&
         incoming().createdAt == request.time &&

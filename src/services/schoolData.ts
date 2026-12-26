@@ -181,19 +181,32 @@ export async function fetchAllMasterData() {
   }
 }
 
-export async function fetchJournals(maxCount = 400): Promise<Journal[]> {
+export async function fetchJournals(maxCount = 400, scopeAuthorUid?: string): Promise<Journal[]> {
   try {
-    const q = query(collection(db, 'journals'), orderBy('date', 'desc'), limit(maxCount));
+    const q = scopeAuthorUid
+      ? query(collection(db, 'journals'), where('authorUid', '==', scopeAuthorUid), limit(maxCount))
+      : query(collection(db, 'journals'), orderBy('date', 'desc'), limit(maxCount));
     const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Journal, 'id'>) }));
+    const items = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Journal, 'id'>) }));
+    return items.sort((a, b) => b.date.localeCompare(a.date) || b.periodStart - a.periodStart);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, 'journals');
   }
 }
 
-export async function fetchAttendanceByJournal(journalId: string): Promise<AttendanceRecord[]> {
+export async function fetchAttendanceByJournal(
+  journalId: string,
+  scopeAuthorUid?: string
+): Promise<AttendanceRecord[]> {
   try {
-    const q = query(collection(db, 'attendance_records'), where('journalId', '==', journalId), limit(200));
+    const q = scopeAuthorUid
+      ? query(
+          collection(db, 'attendance_records'),
+          where('journalId', '==', journalId),
+          where('authorUid', '==', scopeAuthorUid),
+          limit(200)
+        )
+      : query(collection(db, 'attendance_records'), where('journalId', '==', journalId), limit(200));
     const snap = await getDocs(q);
     return snap.docs
       .map((d) => ({ id: d.id, ...(d.data() as Omit<AttendanceRecord, 'id'>) }))
@@ -203,9 +216,18 @@ export async function fetchAttendanceByJournal(journalId: string): Promise<Atten
   }
 }
 
-export async function fetchAttendanceRecords(maxCount = 2000): Promise<AttendanceRecord[]> {
+export async function fetchAttendanceRecords(
+  maxCount = 2000,
+  scopeAuthorUid?: string
+): Promise<AttendanceRecord[]> {
   try {
-    const q = query(collection(db, 'attendance_records'), limit(maxCount));
+    const q = scopeAuthorUid
+      ? query(
+          collection(db, 'attendance_records'),
+          where('authorUid', '==', scopeAuthorUid),
+          limit(maxCount)
+        )
+      : query(collection(db, 'attendance_records'), limit(maxCount));
     const snap = await getDocs(q);
     return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AttendanceRecord, 'id'>) }));
   } catch (error) {
@@ -300,7 +322,8 @@ export async function saveJournalWithAttendance(
     // Track existing attendance records when editing so removed students are cleaned up
     const existingAttMap = new Map<string, AttendanceRecord>();
     if (!isNew) {
-      const existingAtt = await fetchAttendanceByJournal(id);
+      const scopeUid = actor.role === 'admin' || actor.role === 'kepala_sekolah' ? undefined : actor.uid;
+      const existingAtt = await fetchAttendanceByJournal(id, scopeUid);
       for (const rec of existingAtt) {
         existingAttMap.set(rec.studentId, rec);
       }
@@ -372,7 +395,8 @@ export async function saveJournalWithAttendance(
 
 export async function deleteJournalWithAttendance(journal: Journal, actor: ActorInfo): Promise<void> {
   try {
-    const att = await fetchAttendanceByJournal(journal.id);
+    const scopeUid = actor.role === 'admin' || actor.role === 'kepala_sekolah' ? undefined : actor.uid;
+    const att = await fetchAttendanceByJournal(journal.id, scopeUid);
     const batch = writeBatch(db);
     for (const rec of att) {
       batch.delete(doc(db, 'attendance_records', rec.id));

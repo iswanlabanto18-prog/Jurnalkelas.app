@@ -307,8 +307,8 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* Alpha Alerts + Teacher Journal Completion */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      {/* Alpha Alerts (+ Teacher Journal Completion only for Admin / Kepala Sekolah) */}
+      <div className={`grid grid-cols-1 ${role === 'admin' || role === 'kepala_sekolah' ? 'lg:grid-cols-2' : ''} gap-5`}>
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
@@ -360,47 +360,49 @@ export function DashboardView({
           )}
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-[#0f2d52]" />
-              <h2 className="text-sm font-semibold text-slate-900">Status Pengisian Jurnal Guru</h2>
+        {(role === 'admin' || role === 'kepala_sekolah') && (
+          <div className="bg-white border border-slate-200 rounded-xl p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-[#0f2d52]" />
+                <h2 className="text-sm font-semibold text-slate-900">Status Pengisian Jurnal Guru</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('journals')}
+                className="text-xs font-medium text-[#0f2d52] hover:underline cursor-pointer"
+              >
+                Semua Jurnal
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('journals')}
-              className="text-xs font-medium text-[#0f2d52] hover:underline cursor-pointer"
-            >
-              Semua Jurnal
-            </button>
-          </div>
-          {teacherJournalCounts.length === 0 ? (
-            <p className="text-xs text-slate-500 py-6 text-center">Belum ada data guru terdaftar.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="py-2 pr-3 font-medium">Nama Guru</th>
-                    <th className="py-2 px-2 font-medium">Pengampu</th>
-                    <th className="py-2 pl-2 font-medium text-right">Jurnal</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {teacherJournalCounts.map((t) => (
-                    <tr key={t.id}>
-                      <td className="py-2.5 pr-3 font-medium text-slate-900">{t.name}</td>
-                      <td className="py-2.5 px-2 text-slate-600 truncate max-w-[180px]">{t.subjects || '-'}</td>
-                      <td className="py-2.5 pl-2 text-right font-mono tabular-nums font-medium text-slate-900">
-                        {t.count}
-                      </td>
+            {teacherJournalCounts.length === 0 ? (
+              <p className="text-xs text-slate-500 py-6 text-center">Belum ada data guru terdaftar.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-3 font-medium">Nama Guru</th>
+                      <th className="py-2 px-2 font-medium">Pengampu</th>
+                      <th className="py-2 pl-2 font-medium text-right">Jurnal</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {teacherJournalCounts.map((t) => (
+                      <tr key={t.id}>
+                        <td className="py-2.5 pr-3 font-medium text-slate-900">{t.name}</td>
+                        <td className="py-2.5 px-2 text-slate-600 truncate max-w-[180px]">{t.subjects || '-'}</td>
+                        <td className="py-2.5 pl-2 text-right font-mono tabular-nums font-medium text-slate-900">
+                          {t.count}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Recent Journals */}

@@ -81,10 +81,13 @@ export function JournalFormModal({
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const isTeacherRole = actor.role === 'guru' || actor.role === 'wali_kelas';
+
   useEffect(() => {
     if ((mode === 'edit' || mode === 'duplicate') && initialJournal) {
       let mounted = true;
-      fetchAttendanceByJournal(initialJournal.id)
+      const scopeUid = isTeacherRole ? actor.uid : undefined;
+      fetchAttendanceByJournal(initialJournal.id, scopeUid)
         .then((records) => {
           if (!mounted) return;
           const next: Record<string, { status: AttendanceStatus; note: string }> = {};
@@ -376,31 +379,50 @@ export function JournalFormModal({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Pilih Guru Pengajar</label>
-              <select
-                value={teacherId}
-                onChange={(e) => handleTeacherSelect(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f2d52]/20 focus:border-[#0f2d52]"
-              >
-                <option value="">-- Gunakan Nama Manual / Akun --</option>
-                {teachers.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Nama Guru di Cetak</label>
-              <input
-                type="text"
-                required
-                value={teacherName}
-                onChange={(e) => setTeacherName(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0f2d52]/20 focus:border-[#0f2d52]"
-              />
-            </div>
+            {isTeacherRole ? (
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Guru Pengajar (Akun Aktif)
+                </label>
+                <input
+                  type="text"
+                  readOnly
+                  value={teacherName}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-800 cursor-not-allowed"
+                />
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Jurnal ini tersimpan pribadi atas nama akun Anda dan hanya dikelola oleh Anda.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Pilih Guru Pengajar</label>
+                  <select
+                    value={teacherId}
+                    onChange={(e) => handleTeacherSelect(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f2d52]/20 focus:border-[#0f2d52]"
+                  >
+                    <option value="">-- Gunakan Nama Manual / Akun --</option>
+                    {teachers.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Nama Guru di Cetak</label>
+                  <input
+                    type="text"
+                    required
+                    value={teacherName}
+                    onChange={(e) => setTeacherName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0f2d52]/20 focus:border-[#0f2d52]"
+                  />
+                </div>
+              </>
+            )}
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">Status Keterlaksanaan</label>
               <select

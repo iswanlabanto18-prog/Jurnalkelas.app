@@ -131,7 +131,7 @@ export function JournalsView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className={`grid grid-cols-1 sm:grid-cols-2 ${role === 'admin' || role === 'kepala_sekolah' ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-3`}>
           <input
             type="date"
             aria-label="Tanggal mulai"
@@ -170,18 +170,20 @@ export function JournalsView({
               </option>
             ))}
           </select>
-          <select
-            value={filterTeacher}
-            onChange={(e) => setFilterTeacher(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-800 bg-white"
-          >
-            <option value="">Semua Guru</option>
-            {teacherOptions.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+          {(role === 'admin' || role === 'kepala_sekolah') && (
+            <select
+              value={filterTeacher}
+              onChange={(e) => setFilterTeacher(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-800 bg-white"
+            >
+              <option value="">Semua Guru</option>
+              {teacherOptions.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       </div>
 

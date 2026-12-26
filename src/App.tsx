@@ -131,13 +131,17 @@ function AppShell() {
   const loadAllData = useCallback(async () => {
     if (!firebaseUser || !profile) return;
     setLoadingData(true);
+    const scopeAuthorUid =
+      effectiveRole === 'admin' || effectiveRole === 'kepala_sekolah'
+        ? undefined
+        : firebaseUser.uid;
     try {
       const [s, l, master, jList, attList] = await Promise.all([
         loadSchoolSettings(),
         loadSchoolLogos(),
         fetchAllMasterData(),
-        fetchJournals(400),
-        fetchAttendanceRecords(2000),
+        fetchJournals(400, scopeAuthorUid),
+        fetchAttendanceRecords(2000, scopeAuthorUid),
       ]);
       setSettings(s);
       setLogos(l);
@@ -160,13 +164,20 @@ function AppShell() {
     } finally {
       setLoadingData(false);
     }
-  }, [firebaseUser, profile, isActualAdmin, notify]);
+  }, [firebaseUser, profile, effectiveRole, isActualAdmin, notify]);
 
   useEffect(() => {
     if (authReady && firebaseUser && profile) {
       void loadAllData();
     }
   }, [authReady, firebaseUser, profile, loadAllData]);
+
+  useEffect(() => {
+    const isTeacher = effectiveRole === 'guru' || effectiveRole === 'wali_kelas';
+    if (isTeacher && (activeTab === 'master' || activeTab === 'settings')) {
+      setActiveTab('journals');
+    }
+  }, [effectiveRole, activeTab]);
 
   if (!authReady) {
     return (
@@ -209,21 +220,25 @@ function AppShell() {
     }
   };
 
+  const isSchoolWideRole = effectiveRole === 'admin' || effectiveRole === 'kepala_sekolah';
+
   const navItems: Array<{ id: NavTab; label: string; icon: typeof LayoutDashboard }> = [
-    { id: 'dashboard', label: 'Ringkasan', icon: LayoutDashboard },
-    { id: 'journals', label: 'Jurnal & Absensi', icon: BookOpenCheck },
-    { id: 'master', label: 'Data Master', icon: Database },
+    { id: 'dashboard', label: isSchoolWideRole ? 'Ringkasan' : 'Ringkasan Saya', icon: LayoutDashboard },
+    { id: 'journals', label: isSchoolWideRole ? 'Jurnal & Absensi' : 'Jurnal Saya', icon: BookOpenCheck },
+    ...(isSchoolWideRole
+      ? [{ id: 'master' as NavTab, label: 'Data Master', icon: Database }]
+      : []),
     { id: 'reports', label: 'Rekap & Cetak PDF', icon: Printer },
-    ...(effectiveRole === 'admin' || effectiveRole === 'kepala_sekolah'
+    ...(isSchoolWideRole
       ? [{ id: 'settings' as NavTab, label: 'Pengaturan', icon: Settings }]
       : []),
   ];
 
   const pageTitle: Record<NavTab, string> = {
-    dashboard: 'Ringkasan Sekolah',
-    journals: 'Jurnal Mengajar & Absensi',
+    dashboard: isSchoolWideRole ? 'Ringkasan Sekolah' : 'Ringkasan Jurnal Saya',
+    journals: isSchoolWideRole ? 'Jurnal Mengajar & Absensi' : 'Jurnal Mengajar Saya',
     master: 'Data Master & Impor Massal',
-    reports: 'Rekapitulasi & Cetak PDF Resmi',
+    reports: isSchoolWideRole ? 'Rekapitulasi & Cetak PDF Resmi' : 'Rekap & Cetak Jurnal Saya',
     settings: 'Pengaturan Sekolah & Audit Log',
   };
 
